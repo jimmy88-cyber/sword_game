@@ -56,6 +56,12 @@ Step onto a fortified island castle and battle relentless waves of armored knigh
 
 ---
 
+## Reference
+
+- Base project reference: [BigAndCrispy/Unity-First-Person-Melee](https://github.com/BigAndCrispy/Unity-First-Person-Melee)
+
+---
+
 ## License
 
 See [LICENSE](LICENSE) for details.
