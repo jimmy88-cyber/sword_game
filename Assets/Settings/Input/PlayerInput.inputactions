@@ -38,7 +38,7 @@
                     "id": "0ed6cbfe-8698-4dff-b5ff-5488d3e73074",
                     "expectedControlType": "Button",
                     "processors": "",
-                    "interactions": "Press(behavior=2)",
+                    "interactions": "",
                     "initialStateCheck": false
                 }
             ],

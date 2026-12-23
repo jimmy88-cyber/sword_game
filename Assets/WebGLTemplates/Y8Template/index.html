@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0e14;
+      font-family: Arial, sans-serif;
+    }
+    #unity-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #0b0e14;
+    }
+    #unity-loading-bar {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px;
+      text-align: center;
+      color: #f3e2a2;
+    }
+    #unity-loading-title {
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+    }
+    #unity-progress-bar-empty {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(230, 190, 90, 0.55);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #unity-progress-bar-full {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #c99a2e, #ffd966);
+      transition: width 0.15s ease-out;
+    }
+  </style>
+
+  <!-- Y8 Minimal SDK 2.0 -->
+  <script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
+  <script>
+    window.y8Sdk = null;
+    window.y8AdReady = false;
+
+    window.addEventListener("y8sdk.ready", function () {
+      try {
+        window.y8Sdk = y8.sdk();
+
+        const appConfig = {
+          appId: '6b12fcac12099c24864d6615',
+          autoLogin: true
+        };
+
+        const adConfig = {
+          gameId: '297761',
+          preloadAdBreaks: 'on',
+          sound: 'on',
+          onReady: function () {
+            window.y8AdReady = true;
+          }
+        };
+
+        window.y8Sdk.init(appConfig, adConfig);
+        window.y8Sdk.onAuth(function (user, error) {});
+      } catch (e) {
+        console.error("Y8 SDK init error:", e);
+      }
+    }, { once: true });
+
+    // Handle the case where the SDK already loaded
+    if (window.y8 && window.y8.emitReadyEvent) {
+      window.y8.emitReadyEvent();
+    }
+  </script>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-loading-bar">
+      <div id="unity-loading-title">LAST KNIGHT STANDING</div>
+      <div id="unity-progress-bar-empty">
+        <div id="unity-progress-bar-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var loadingBar = document.querySelector("#unity-loading-bar");
+    var progressBarFull = document.querySelector("#unity-progress-bar-full");
+
+    var buildUrl = "Build";
+    var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+    var config = {
+      arguments: [],
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+    };
+
+    var script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        progressBarFull.style.width = (100 * progress) + "%";
+      }).then(function (unityInstance) {
+        window.unityInstance = unityInstance;
+        loadingBar.style.display = "none";
+      }).catch(function (message) {
+        console.error(message);
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
